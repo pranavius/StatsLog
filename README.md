@@ -1,6 +1,6 @@
 # Stats Log
 
-*Statistics browser for WoW: Forever with per-character and account totals*
+*Per-character snapshots & account totals log for WoW: Forever statistics*
 
 Feedback on this AddOn or any others that I develop/maintain is always welcome. If you enjoy using any of my AddOns and would like to support future development, it is greatly appreciated.
 
@@ -17,11 +17,13 @@ Feedback on this AddOn or any others that I develop/maintain is always welcome. 
 
 ## Summary
 
-**Stats Log** satisfies your inner analyst by exposing character and account-wide statistics in WoW: Forever. All statistics data shown is captured from what the game tracks automatically. If you've played Retail WoW, the data shown in Stats Log is very similar to what is available through the *Achievements* > *Statistics* view (just a lot simpler).
+**Stats Log** satisfies your inner analyst by exposing character statistics outside the Character Info window in a digestible report-style format and also includes the capability to aggregate ad sum statistics values across account-wide  in WoW: Forever. All statistics data shown is captured from what the game tracks automatically.
+
+Upon certain in-game events, your character's current statistics are snapshotted and saved to the AddOn's database. This allows you to search and review statistics for that character even if you're logged into another character.The account totals for statistics are derived from these snapshots with the goal of staying as accurate and up-to-date as possible.
 
 > There is currently no method for tracking custom statistics since rendered values are based on what is available behind the scenes in-game.
 
-### When statistics are updated
+### When statistics snapshots are updated
 
 - Character log in and log out
 - Reloading the UI
@@ -30,7 +32,7 @@ Feedback on this AddOn or any others that I develop/maintain is always welcome. 
 
 
 ### Known Issues
-These statistics appear to be wrong on the Forever server itself: they count criteria with any progress instead of completed ones. The AddOn shows the server's value with a warning icon.
+These statistics appear to be wrong on the Forever server itself: they count criteria with any progress instead of completed ones. There isn't any indication of this when viewing the statistics shown in the Character Info window, but the AddOn shows a warning icon next to these.
 
 - **Most Horde factions at Exalted**
 - **Weapon skills at maximum skill**
@@ -46,7 +48,7 @@ All game data is sourced from the server directly and should display in the appr
 Type either `/statslog`or `/stats` in the chat frame to open the AddOn window.
 
 - **Character**: Statistics for one character, chosen from the dropdown (current character by default)
-- **Account Total**: Statistics combined across all tracked characters
+- **Account Totals**: Statistics combined across all tracked characters
 - **About/Options**: AddOn info and credits and an option to reset AddOn data
 
 Both statistics tabs have a search box that filters by category or statistic name.

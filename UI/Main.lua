@@ -116,7 +116,6 @@ local function initializeRow(row, data)
 	---@cast data CategoryStatistic
 
 	row.name:SetFontObject("GameFontHighlight")
-	-- A nil character key means the account total; the selection is remembered for the Character tab only.
 	local characterKey = frame.selectedTab == CHARACTER_TAB and frame.selectedCharacterKey or nil
 	row.value:SetText(StatsLog.GetDisplayValue(data, characterKey))
 
@@ -125,7 +124,7 @@ local function initializeRow(row, data)
 	row.issueButton:SetShown(issue ~= nil)
 end
 
-local TAB_NAMES = { [ACCOUNT_TAB] = "Account Total", [CHARACTER_TAB] = "Character", [OPTIONS_TAB] = "About/Options" }
+local TAB_NAMES = { [ACCOUNT_TAB] = "Account Totals", [CHARACTER_TAB] = "Character", [OPTIONS_TAB] = "About/Options" }
 
 ---@param row CategoryStatistic
 ---@return boolean
@@ -315,9 +314,9 @@ local function createOptionsPanel()
 	about:SetJustifyH("LEFT")
 	about:SetText(StatsLog.AddOnColor:WrapTextInColorCode("About the AddOn\n\n")
 		.."Stats Log provides a simple interface to view tracked statistics in WoW: Forever so you can see some interesting facts about your characters' journeys.\n\n"
-		.."A dropdown in the "..DARKYELLOW_FONT_COLOR:WrapTextInColorCode("Character").." tab lets you see any character's statistics without logging in to that character (shows current character by default). "
-		.."Stats Log also aggregates totals & records for these statistics from tracked character across your entire account, shown in the "..DARKYELLOW_FONT_COLOR:WrapTextInColorCode("Account Total").." tab.\n\n"
-		..StatsLog.AddOnColor:WrapTextInColorCode("When Statistics Are Updated\n\n")
+		.."A dropdown in the "..DARKYELLOW_FONT_COLOR:WrapTextInColorCode("Character").." tab lets you see a snapshot of any character's statistics even while logged into another character (shows current character by default). "
+		.."Stats Log also aggregates totals & records for these statistics from tracked characters across your entire account, shown in the "..DARKYELLOW_FONT_COLOR:WrapTextInColorCode("Account Total").." tab.\n\n"
+		..StatsLog.AddOnColor:WrapTextInColorCode("When Character Snapshots Are Updated\n\n")
 		.."    - Character log in and log out\n"
 		.."    - Reloading the UI\n"
 		.."    - Opening the Stats Log window\n"
@@ -331,7 +330,7 @@ local function createOptionsPanel()
 	description:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -15)
 	description:SetWidth(440)
 	description:SetJustifyH("LEFT")
-	description:SetText("Clear saved data for one or all characters tracked in Stats Log. A character's statistics are saved again the next time you log into it.")
+	description:SetText("Clear saved data for one or all characters tracked in Stats Log. A character's statistics are snapshotted again the next time you log into it.")
 
 	local resetButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	resetButton:SetSize(100, 25)
@@ -371,7 +370,7 @@ local function createMainFrame()
 	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 	tinsert(UISpecialFrames, "StatsLogFrame")
 
-	frame.TitleText:SetText("Stats Log")
+	frame.TitleText:SetText(C_AddOns.GetAddOnMetadata(addonName, "Title"))
 
 	frame.ScrollBox = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
 	frame.ScrollBox:SetPoint("TOPLEFT", 10, -70) -- below the dropdown/search row
