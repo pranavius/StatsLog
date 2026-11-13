@@ -1,0 +1,10 @@
+manual-changelog:
+  filename: CHANGELOG
+  markup-type: markdown
+
+
+ignore:
+  - README.md
+  - CHANGELOG
+  - LICENSE
+  - Annotations.lua

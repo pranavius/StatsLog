@@ -1,0 +1,9 @@
+{
+    "ignore": [".release/", "Localization/"],
+    "library": ["Libs/"],
+    "flavors": ["forever"],
+    "globals": {
+        "read": ["StatsLog*"],
+        "write": ["StatsLog*"]
+    }
+}

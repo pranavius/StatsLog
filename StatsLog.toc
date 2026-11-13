@@ -1,0 +1,34 @@
+## Interface: 16001
+## Title: Stats Log
+## Notes: Statistics browser for WoW: Forever with per-character and account totals
+## IconTexture: Interface\AddOns\StatsLog\Media\StatsLog
+## Author: @project-author@
+## Version: @project-version@
+## SavedVariables: StatsLogDB
+## Category: User Interface
+## Category-deDE: Benutzerinterface
+## Category-esES: Interfaz de usuario
+## Category-esMX: Interfaz de usuario
+## Category-frFR: Interface utilisateur
+## Category-itIT: Interfaccia utente
+## Category-koKR: 사용자 인터페이스
+## Category-ptBR: Interface do usuário
+## Category-ruRU: Интерфейс пользователя
+## Category-zhCN: 用户界面
+## Category-zhTW: 使用者介面
+## AddonCompartmentFunc: StatsLog_AddonCompartmentOnClick
+## AddonCompartmentFuncOnEnter: StatsLog_AddonCompartmentOnEnter
+## AddonCompartmentFuncOnLeave: StatsLog_AddonCompartmentOnLeave
+## X-Flavor: forever
+## X-Curse-Project-ID: 1793291
+## X-Wago-ID: E6gzBLN1
+## X-Last-Update: @build-date-iso@
+
+Common.lua
+Data.lua
+Storage.lua
+
+UI\Main.lua
+UI\ResetDialogs.lua
+
+StatsLog.lua
