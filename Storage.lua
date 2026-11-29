@@ -3,8 +3,7 @@ local _, StatsLog = ...
 local MISSING_VALUE = "--"
 
 ---@class CharacterData
----@field name string
----@field realm string
+---@field guid string
 ---@field raceFile string
 ---@field classFile string
 ---@field gender string
@@ -30,12 +29,32 @@ function StatsLog.ToggleDeveloperMode()
 	return StatsLogDB.developerMode
 end
 
----`GetNormalizedRealmName` sometimes returns `nil` during login, so this function normalizes the value from `GetRealmName` as a fallback.
----@return string realmName
-local function getRealmName()
-	return GetNormalizedRealmName() or GetRealmName():gsub("%s", "")
+---Version 1.1.0: One-time migration from the old `Name-Realm` keys and `name`/`realm` fields to `Name` keys.
+---Names are unique per region. `guid` is filled in the next time a character logs in.
+function StatsLog.MigrateCharacters()
+	local characters = getCharacters()
+	local oldKeys = {}
+	for key in pairs(characters) do
+		if key:find("-", 1, true) then
+			oldKeys[#oldKeys + 1] = key
+		end
+	end
+
+	if #oldKeys > 0 and StatsLog.IsDeveloperMode() then
+		StatsLog:PrintMessage(string.format("Keys with hyphen or realm name found (%d), running SavedVariables migration", #oldKeys))
+	end
+
+	for _, oldKey in ipairs(oldKeys) do
+		local character = characters[oldKey]
+		characters[oldKey] = nil
+		characters[character.name or oldKey:match("^[^-]+")] = character
+		character.name, character.realm = nil, nil
+	end
+
+	if StatsLog.IsDeveloperMode() then
+		StatsLog:PrintMessage(string.format("Migration complete, %d keys migrated to new format", #oldKeys))
+	end
 end
-StatsLog.GetRealmName = getRealmName
 
 ---Returns first and second names. Falls back to first name only in case second name is unavailable for some reason.
 ---@return string name
@@ -47,11 +66,21 @@ local function getCurrentCharacterName()
 	return firstName
 end
 
+---Matches by GUID first, then by name.
+---*Matching fallback is necessary for migrated entries from name-realm keys (prior to 1.1.0) that don't have GUID populated yet*
 ---@return string key
 function StatsLog.GetCurrentCharacterKey()
-	return getCurrentCharacterName().."-"..getRealmName()
+	local guid = UnitGUID("player")
+	for key, character in pairs(getCharacters()) do
+		if character.guid == guid then
+			return key
+		end
+	end
+	return getCurrentCharacterName()
 end
 
+---Returns all tracked character keys (character names) sorted alphabetically.
+---@return string[] keys
 function StatsLog.GetSortedCharacterKeys()
 	local keys = {}
 	for key in pairs(getCharacters()) do
@@ -90,9 +119,13 @@ function StatsLog.SnapshotCurrentCharacter(rows)
 
 	local _, raceFile = UnitRace("player")
 	local _, classFile = UnitClass("player")
-	getCharacters()[StatsLog.GetCurrentCharacterKey()] = {
-		name = getCurrentCharacterName(),
-		realm = getRealmName(),
+	local characters = getCharacters()
+	local oldKey, newKey = StatsLog.GetCurrentCharacterKey(), getCurrentCharacterName()
+	if oldKey ~= newKey then
+		characters[oldKey] = nil -- character renamed
+	end
+	characters[newKey] = {
+		guid = UnitGUID("player"),
 		raceFile = raceFile,
 		classFile = classFile,
 		gender = UnitSex("player") == 3 and "female" or "male",
@@ -145,6 +178,7 @@ end
 local function getCombinedValue(row)
 	local texts, numbers = {}, {}
 	local isCoin = false
+	local bestLabelledText, bestLabelledCount = nil, -1
 	for _, character in pairs(getCharacters()) do
 		local text = character.statistics[row.id]
 		if text then
@@ -154,12 +188,22 @@ local function getCombinedValue(row)
 			local number = coin or tonumber((text:gsub(",", "")))
 			if number then
 				numbers[#numbers + 1] = number
+			else
+				-- "Most" statistics with values that contain non-numeric characters (example: "79 (Beasts)")
+				local countText = text:match("^([%d,]+) %(")
+				local count = countText and tonumber((countText:gsub(",", "")))
+				if count and count > bestLabelledCount then
+					bestLabelledCount, bestLabelledText = count, text
+				end
 			end
 		end
 	end
 
 	if #texts == 0 then
 		return MISSING_VALUE
+	end
+	if bestLabelledText and #numbers == 0 then
+		return bestLabelledText
 	end
 	if #numbers < #texts then
 		return #texts == 1 and texts[1] or "n/a"

@@ -144,11 +144,12 @@ local function refreshRows()
 end
 
 ---Returns a formatted label used to identify characters in dropdowns (race icon, class icon, and name)
+---@param characterKey string The character's name
 ---@param character CharacterData
 ---@return string characterLabel
-function StatsLog.GetCharacterLabel(character)
+function StatsLog.GetCharacterLabel(characterKey, character)
 	local color = RAID_CLASS_COLORS[character.classFile]
-	local name = character.name
+	local name = characterKey
 	if color then
 		name = color:WrapTextInColorCode(name)
 	end
@@ -218,37 +219,14 @@ local function createTabs()
 	PanelTemplates_SetNumTabs(frame, #frame.Tabs)
 end
 
----Derives ruleset from "realm" names that match currently known patterns (e.g. `CAMWOWUS1Realm6PvP`, `CAMWOW US1 Realm 6 PvP`).
----Falls back to the full realm name if it doesn't match that format.
----@param realm string
----@return string ruleset
-local function getRulesetName(realm)
-	return realm:match("^CAMWOW%a+%d+Realm%d+(.+)$") or realm
-end
-
----Fills a dropdown menu with one radio per saved character, grouped by ruleset
+---Fills a dropdown menu with one radio per saved character, sorted alphabetically by character name
 ---@param rootDescription table
 ---@param isSelected fun(characterKey: string): boolean
 ---@param onSelect fun(characterKey: string)
 function StatsLog.BuildCharacterMenu(rootDescription, isSelected, onSelect)
 	local characters = StatsLog.GetCharacters()
-
-	local keysByTitle, titles = {}, {}
 	for _, characterKey in ipairs(StatsLog.GetSortedCharacterKeys()) do
-		local title = getRulesetName(characters[characterKey].realm)
-		if not keysByTitle[title] then
-			keysByTitle[title] = {}
-			titles[#titles + 1] = title
-		end
-		table.insert(keysByTitle[title], characterKey)
-	end
-	table.sort(titles)
-
-	for _, title in ipairs(titles) do
-		rootDescription:CreateTitle(title)
-		for _, characterKey in ipairs(keysByTitle[title]) do
-			rootDescription:CreateRadio(StatsLog.GetCharacterLabel(characters[characterKey]), isSelected, onSelect, characterKey)
-		end
+		rootDescription:CreateRadio(StatsLog.GetCharacterLabel(characterKey, characters[characterKey]), isSelected, onSelect, characterKey)
 	end
 end
 

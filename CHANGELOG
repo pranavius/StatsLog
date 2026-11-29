@@ -1,3 +1,11 @@
+**1.1.0**
+- Updated the character dropdown to no longer group by ruleset/realm
+  - In-game APIs for WoW: Forever no longer return a realm name, so grouping by ruleset/realm is no longer possible
+- Improved character tracking so the current character is recognized via unit GUID, which persists better after a rename
+- Added automatic check and migration of previously saved character data (containing realm/ruleset) to the new format on first load
+- Added `/stats version` (or `/stats v`) slash command to display the installed version
+- *Bug Fix:* Corrected account totals for some "most" statistics (example: "Creature type killed the most") showing "n/a" when more than one character had data
+
 **1.0.1**
 - Update AddOn and README text to improve clarity
 

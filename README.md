@@ -47,7 +47,7 @@ All game data is sourced from the server directly and should display in the appr
 
 Type either `/statslog`or `/stats` in the chat frame to open the AddOn window.
 
-- **Character**: Statistics for one character, chosen from the dropdown (current character by default)
+- **Character**: Statistics for one character, chosen from the dropdown, which lists tracked characters alphabetically (current character by default)
 - **Account Totals**: Statistics combined across all tracked characters
 - **About/Options**: AddOn info and credits and an option to reset AddOn data
 
